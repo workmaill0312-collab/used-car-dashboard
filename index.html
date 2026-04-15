@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Used Car Dashboard</title>
+<style>
+body {font-family: Arial; margin:0; background:#f5f5f5;}
+header {background:#e60012; color:#fff; padding:15px; font-size:20px;}
+.container {padding:20px;}
+.card {background:#fff; padding:15px; margin:10px; display:inline-block; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+table {width:100%; border-collapse:collapse; margin-top:20px;}
+th, td {padding:10px; border-bottom:1px solid #ddd; text-align:left;}
+th {background:#eee;}
+.closed {color:green; font-weight:bold;}
+.highgap {color:red;}
+</style>
+</head>
+
+<body>
+
+<header>Used Car Evaluation Dashboard</header>
+
+<div class="container">
+<div id="kpi"></div>
+<table id="table"></table>
+</div>
+
+<script>
+const url = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSLnySaLpgm7OCP49B5jQWepDPY_4C371S4tA2cZ7OeZcYltwUb48P2ywNSCQtAFqC3mKyez2_EM3wF/pub?gid=501373609&single=true&output=csv";
+
+fetch(url)
+.then(res => res.text())
+.then(data => {
+  const rows = data.split("\n").map(r => r.split(","));
+  const headers = rows[0];
+  const body = rows.slice(1);
+
+  let total = body.length;
+  let closed = body.filter(r => r[14] === "Closed").length;
+  let conversion = ((closed/total)*100).toFixed(1);
+
+  document.getElementById("kpi").innerHTML = `
+    <div class="card">Total: ${total}</div>
+    <div class="card">Closed: ${closed}</div>
+    <div class="card">Conversion: ${conversion}%</div>
+  `;
+
+  let html = "<tr>";
+  headers.forEach(h => html += `<th>${h}</th>`);
+  html += "</tr>";
+
+  body.forEach(r => {
+    html += "<tr>";
+    r.forEach((c,i) => {
+      let cls = "";
+      if(i===14 && c==="Closed") cls="closed";
+      if(i===13 && parseInt(c)>50000) cls="highgap";
+      html += `<td class="${cls}">${c}</td>`;
+    });
+    html += "</tr>";
+  });
+
+  document.getElementById("table").innerHTML = html;
+});
+</script>
+
+</body>
+</html>
